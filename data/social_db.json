@@ -1,0 +1,116 @@
+{
+  "r001": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "服务很好，有儿童餐", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "排队大概20分钟", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "适合带娃，孩子喜欢", "recency": "1月内"}
+  ],
+  "r002": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "自助很划算，孩子吃得开心", "recency": "1周内"},
+    {"source": "mock", "sentiment": "negative", "key_quote": "有点吵，不太适合约会", "recency": "1月内"}
+  ],
+  "r003": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "轻食健康，减肥可以吃", "recency": "3天内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "分量不大，适合一个人", "recency": "1周内"}
+  ],
+  "r004": [
+    {"source": "mock", "sentiment": "negative", "key_quote": "排队2小时，等位太久", "recency": "3天内"},
+    {"source": "mock", "sentiment": "negative", "key_quote": "装修味道大，甲醛味重", "recency": "1周内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "羊肉串很好吃", "recency": "1月内"}
+  ],
+  "r005": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "拍照出片，网红店", "recency": "3天内"},
+    {"source": "mock", "sentiment": "negative", "key_quote": "服务差，上菜慢", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "人均有点高", "recency": "1月内"}
+  ],
+  "r006": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "粤式早茶很适合长辈", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "停车方便，有电梯", "recency": "1月内"}
+  ],
+  "r007": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "低卡健康，减脂期好选择", "recency": "3天内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "口味比较清淡", "recency": "1月内"}
+  ],
+  "r008": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "孩子喜欢看，座椅舒服", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "爆米花有点贵", "recency": "1月内"}
+  ],
+  "r009": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "文艺氛围好，约会不错", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "拍照出片", "recency": "1周内"}
+  ],
+  "r010": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "适合亲子，陶艺很有意思", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "价格略高", "recency": "1月内"}
+  ],
+  "r011": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "亲子友好，有儿童座椅", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "孩子喜欢莜面", "recency": "1周内"}
+  ],
+  "r012": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "轻食沙拉不错", "recency": "1月内"}
+  ],
+  "r013": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "日料新鲜，朋友聚会合适", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "包间需要提前订", "recency": "1月内"}
+  ],
+  "r014": [
+    {"source": "mock", "sentiment": "negative", "key_quote": "排队久，等位1小时", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "毛肚很好吃", "recency": "1月内"}
+  ],
+  "r015": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "云南菜很有特色，孩子爱吃", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "口味偏辣", "recency": "1月内"}
+  ],
+  "r016": [
+    {"source": "mock", "sentiment": "neutral", "key_quote": "电影选择多", "recency": "1月内"}
+  ],
+  "r017": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "猫咪可爱，适合约会", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "安静适合聊天", "recency": "1周内"}
+  ],
+  "r018": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "回转寿司孩子喜欢", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "西单人多，排队", "recency": "1月内"}
+  ],
+  "r019": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "拍照好看，氛围感强", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "约会好去处", "recency": "1周内"}
+  ],
+  "r020": [
+    {"source": "mock", "sentiment": "neutral", "key_quote": "川菜偏辣，口味重", "recency": "1周内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "适合聚餐，热闹", "recency": "1月内"}
+  ],
+  "r021": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "粤菜清淡，适合带爸妈", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "停车方便", "recency": "1周内"}
+  ],
+  "r022": [
+    {"source": "mock", "sentiment": "neutral", "key_quote": "老牌影院，设施旧了点", "recency": "1月内"}
+  ],
+  "r023": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "孩子玩得开心，有游乐区", "recency": "3天内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "亲子餐厅首选", "recency": "1周内"}
+  ],
+  "r024": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "轻食干净，减肥能吃", "recency": "1月内"}
+  ],
+  "r025": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "东北菜量大，聚餐合适", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "有点吵", "recency": "1月内"}
+  ],
+  "r026": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "拍照出片，网红展览", "recency": "3天内"},
+    {"source": "mock", "sentiment": "negative", "key_quote": "人太多，排队进场", "recency": "1周内"},
+    {"source": "mock", "sentiment": "positive", "key_quote": "适合带娃，光影效果好", "recency": "1月内"}
+  ],
+  "r027": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "甜品精致，拍照好看", "recency": "1周内"},
+    {"source": "mock", "sentiment": "neutral", "key_quote": "人均偏高", "recency": "1月内"}
+  ],
+  "r028": [
+    {"source": "mock", "sentiment": "neutral", "key_quote": "川菜偏辣", "recency": "1月内"}
+  ],
+  "r029": [
+    {"source": "mock", "sentiment": "positive", "key_quote": "票价便宜，适合亲子", "recency": "1月内"}
+  ]
+}

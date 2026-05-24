@@ -1,0 +1,78 @@
+{
+  "sentiment_adjustments": {
+    "positive": {
+      "base_delta": 0.2,
+      "bonus_keywords": {
+        "孩子喜欢": 0.05,
+        "适合带娃": 0.05,
+        "亲子友好": 0.05,
+        "适合亲子": 0.05,
+        "拍照出片": 0.05,
+        "网红": 0.03,
+        "好看": 0.03,
+        "约会好去处": 0.03,
+        "氛围感": 0.03,
+        "停车方便": 0.03
+      },
+      "max_delta": 0.3
+    },
+    "negative": {
+      "base_delta": -0.3,
+      "penalty_keywords": {
+        "排队久": -0.1,
+        "排队2小时": -0.15,
+        "等位久": -0.1,
+        "等位1小时": -0.1,
+        "装修": -0.1,
+        "味道大": -0.1,
+        "异味": -0.1,
+        "甲醛": -0.15,
+        "服务差": -0.1,
+        "态度不好": -0.1,
+        "不理人": -0.05,
+        "关门了": -0.2,
+        "暂停营业": -0.2,
+        "装修闭店": -0.2
+      },
+      "max_delta": -0.5
+    },
+    "neutral": {
+      "base_delta": 0.0,
+      "max_delta": 0.0
+    }
+  },
+  "red_flags": {
+    "blocking": {
+      "keywords": ["关门了", "暂停营业", "装修闭店", "倒闭", "不营业"],
+      "severity": "blocking",
+      "message_template": "{poi_name} 近期有 '{keyword}' 反馈，建议替换"
+    },
+    "queue_warning": {
+      "keywords": ["排队久", "排队2小时", "等位久", "等位1小时", "人太多", "排队进场"],
+      "severity": "warning",
+      "message_template": "{poi_name} 近期评价提及 '{keyword}'，可能排队较久"
+    },
+    "env_warning": {
+      "keywords": ["装修", "味道大", "异味", "甲醛", "设施旧"],
+      "severity": "warning",
+      "message_template": "{poi_name} 近期评价提及 '{keyword}'，环境可能不佳"
+    },
+    "service_warning": {
+      "keywords": ["服务差", "态度不好", "不理人", "上菜慢"],
+      "severity": "warning",
+      "message_template": "{poi_name} 近期评价提及 '{keyword}'，服务质量可能下降"
+    },
+    "kid_bonus": {
+      "keywords": ["孩子喜欢", "适合带娃", "亲子友好", "适合亲子", "有儿童座椅", "有游乐区"],
+      "severity": "info",
+      "message_template": "{poi_name} 被评价为 '{keyword}'，亲子加分"
+    },
+    "photo_bonus": {
+      "keywords": ["拍照出片", "网红", "好看", "氛围感"],
+      "severity": "info",
+      "message_template": "{poi_name} 被评价为 '{keyword}'，适合拍照"
+    }
+  },
+  "replacement_threshold": 3.5,
+  "replacement_priority_fields": ["district", "function_tag", "category_l2"]
+}

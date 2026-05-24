@@ -1,0 +1,705 @@
+以下是整合 **OpenCLI 实时 UGC 抓取** 与 **扩展用户场景** 后的完整需求文档 v2，可直接交付 Claude Code 开发。
+
+---
+
+# 本地场景短时活动规划与执行 Agent — 开发需求文档 v2
+
+**版本**：v2.0（OpenCLI 增强版）  
+**目标**：Hackathon 赛题2 Demo  
+**技术栈**：FastAPI + React + 纯 Python 手搓 Agent + OpenCLI（UGC 实时验证层）  
+**交付形式**：Web UI Demo + 设计文档（≤2 页）
+
+---
+
+## 1. 项目背景与目标
+
+### 1.1 赛题背景
+周六上午 9 点，小明给美团发消息：「今天下午空的，想和老婆孩子/朋友出去玩几个小时，别离家太远，帮我安排一下。」
+
+**这不是搜索推荐，这是「帮你把事情做完」**。Agent 需要在几分钟内：
+- 规划出一条「下午 4-6 小时」的综合方案（去哪玩 → 玩完去哪吃 → 有没有额外活动）
+- 查到有没有适合群体不同要求的餐厅，以及餐厅有没有位置、是否需要排队
+- 吃饭前后的活动安排（亲子乐园、展览、Citywalk 小吃街等）
+- 将方案完成可执行动作，小明确认后一键安排所有下单/预约/配送
+- 把计划发给家人/朋友：「搞定了，下午 2 点出发，先去……」
+
+### 1.2 核心目标
+构建一个**本地场景短时活动规划与执行 Agent**，接受一句自然语言目标，输出可执行的完整方案并自动完成关键下单/预订动作。
+
+---
+
+## 2. 用户故事与场景定义（扩展版）
+
+### 2.1 场景一：家庭亲子线（核心必考）
+- **人物**：小明 + 老婆 + 5 岁孩子
+- **约束**：孩子需要儿童餐/儿童座椅/放电空间；老婆在减肥需要低卡菜单；别离家太远（5km 内）；4-6 小时；下午出发晚上回家
+- **典型方案**：朝阳公园（放电）→ 海底捞/西贝（亲子餐）→ 绘本馆/甜品（收尾）
+- **决策难点**：孩子下午会困，活动不能太密；老婆不能吃火锅烧烤；必须能停车
+
+### 2.2 场景二：朋友社交线（核心必考）
+- **人物**：4 人（2 男 2 女）
+- **约束**：需要 4 人座位/包间；氛围热闹适合聊天；有拍照点；别太远；4-6 小时
+- **典型方案**：teamLab 展览（拍照）→ 火锅/烧烤（聚餐）→ 咖啡/酒吧（收尾）
+- **决策难点**：男女兴趣差异；需要共同话题；座位要方便聊天；预算分摊
+
+### 2.3 场景三：情侣约会线（扩展场景）
+- **人物**：小明 + 女朋友
+- **约束**：私密感强；拍照好看；不折腾；有仪式感；预算中等偏高
+- **典型方案**：国博/今日美术馆（文化）→ 日料/西餐（安静约会）→ 什刹海夜景散步（收尾）
+- **决策难点**：不能太吵；要有氛围感；需要二人世界空间；女生在意拍照
+
+### 2.4 场景四：带父母长辈线（扩展场景）
+- **人物**：小明 + 父母（60 岁左右）
+- **约束**：口味清淡；走路少/有电梯；有座位休息；不排队；离家近；早结束
+- **典型方案**：金鼎轩早茶（粤菜）→ 朝阳公园散步（平缓）→ 回家
+- **决策难点**：老人不能吃辣、不能久站、不能太晚回家；需要无障碍设施
+
+### 2.5 场景五：临时改计划线（异常场景）
+- **背景**：小明已经确认方案并下单，但老婆/朋友突然说「那家店不想去」「孩子困了想换近的」
+- **约束**：已部分下单（门票买了），需要局部调整而非推倒重来；时间紧迫
+- **典型流程**：Agent 识别「局部修改意图」→ 保留已确认的订单 → 只替换被否定的 POI → 重新校验可行性 → 补差价/退差价 → 生成新分享卡片
+- **决策难点**：已执行订单不能退；新方案要和已确认订单时间衔接；预算变化要透明
+
+### 2.6 场景六：跨区探索线（边缘场景）
+- **人物**：小明 + 朋友（愿意走远一点）
+- **约束**：可以接受 10km+；想去平时不去的区；探索新鲜感；全天 6-8 小时
+- **典型方案**：丰台汽车博物馆（男孩兴趣）→ 丽泽天街聚餐 → 丰台万达电影
+- **决策难点**：跨区交通时间要算进去；对陌生区域不熟悉；停车/地铁便利性
+
+---
+
+## 3. 系统架构总览
+
+### 3.1 核心设计理念
+- **多 Agent 流水线**：6 个 Tool 独立运行，通过状态机串联，异常可定位、逻辑可追踪
+- **两轮精排**：
+  - 第一轮（T2）：基于离线 35 条数据的**静态级联排序**（召回→精排→重排）
+  - 第二轮（T2.5）：基于 **OpenCLI 实时抓取社交平台 UGC** 的**动态验证重排**（小红书/微博/大众点评实时评价修正分数）
+- **IM 原生交互**：前端对标美团「小美」App，对话内完成选方案→确认→执行→分享全闭环
+
+### 3.2 状态机（State Machine）
+
+```
+用户输入
+   ↓
+[State: parsing]          T1 意图解析
+   ↓
+[State: planning]         T2 本地推荐引擎（静态召回+精排+重排，输出3套候选）
+   ↓
+[State: social_checking]  T2.5 社交验证器（OpenCLI抓取UGC评价，动态修正分数，标记Red Flag）
+   ↓
+[State: checking]         T3 场所校验（Mock排队/余位/营业时间校验）
+   ↓
+[State: awaiting_confirm] 前端展示3套最终方案，等待用户选择+确认
+   ↓  用户点击「确认执行」
+[State: executing]        T4 计划执行器（依赖编排+并行Mock下单）
+   ↓
+[State: fallback]         （条件分支：如有失败，进入降级/替换）
+   ↓
+[State: done]             T5 发布器（生成IM分享卡片）
+```
+
+### 3.3 多 Agent 流水线（6 个 Tool）
+
+| Tool | 职责 | 输入 | 输出 |
+|:---|:---|:---|:---|
+| **T1 IntentParser** | 自然语言→结构化意图+场景权重 | 用户原始语句 | UserIntent（场景/时长/距离/约束/权重） |
+| **T2 NearbyRecommender** | 本地静态推荐（召回→精排→重排） | UserIntent + 35条POI数据 | 3套候选Plan（POI序列） |
+| **T2.5 SocialMediaChecker** | **OpenCLI实时抓取UGC评价，动态验证重排** | 3套候选Plan | 修正后的Plan（含adjusted_scores + red_flags + 替换POI） |
+| **T3 VenueChecker** | 实时状态校验（Mock） | 修正后的Plan | 可行/异常清单 |
+| **T4 PlanExecutor** | 一键执行（依赖编排+并行下单） | Plan + user_confirm=True | Receipts / Failures |
+| **T5 PlanPublisher** | 生成IM分享卡片 | Plan + Receipts | IM Payload（卡片JSON） |
+
+---
+
+## 4. 各 Agent / Tool 接口定义（伪代码）
+
+### 4.0 全局数据模型（Pydantic）
+
+```python
+# models/schemas.py
+# 全局共享的 Pydantic 模型，所有 Tool 统一使用
+
+class UserIntent(BaseModel):
+    """T1 输出：结构化用户意图"""
+    scene: Literal["family", "friends", "couple", "elderly", "explore"]
+    duration_minutes: int
+    radius_km: float
+    constraints: dict
+    weights: dict
+    soft_preferences: List[str]
+    budget_hint: str
+
+class POI(BaseModel):
+    """35条数据中的单个地点"""
+    poi_id: str
+    name: str
+    district: str
+    category_l1: str
+    category_l2: str
+    kid_friendly_tag: bool
+    social_tag: bool
+    dating_tag: bool
+    elderly_tag: bool                          # v2新增：适合长辈
+    function_tag: str
+    vibe_tag: str
+    rating: float
+    avg_price: int
+    recommend_dishes: List[str]
+    review_tags: List[str]
+    has_kids_meal: bool
+    parking_easy: bool
+    has_private_room: bool
+    is_paid: bool
+    need_booking: bool
+    open_time: str
+    suggested_duration: int
+    address: str
+    # 语义增强字段
+    kid_friendly_score: float
+    healthy_fit_score: float
+    social_photo_score: float
+    group_seat_score: float
+    romantic_score: float
+    elderly_score: float                       # v2新增
+    decision_weight: float
+
+class PlanPOI(BaseModel):
+    """方案中的单个节点（含时间编排）"""
+    poi: POI
+    start_time: str
+    end_time: str
+    action_type: Optional[str] = None
+
+class Plan(BaseModel):
+    """一套完整方案"""
+    plan_id: str
+    theme: str
+    timeline: List[PlanPOI]
+    total_cost: float
+    travel_distance: float
+    radar_scores: dict
+    social_adjusted: bool = False
+    red_flags: List[str] = []                  # v2新增：社交验证预警
+
+class Action(BaseModel):
+    """T4执行时的原子动作"""
+    action_id: str
+    action_type: Literal[
+        "reserve_restaurant", "buy_ticket", "order_delivery",
+        "queue_take_number", "book_experience", "call_car", "cancel_order"
+    ]
+    poi_id: str
+    payload: dict
+    dependencies: List[str] = []
+    is_critical: bool = True
+
+class Receipt(BaseModel):
+    """T4成功回执"""
+    action_id: str
+    action_type: str
+    poi_name: str
+    order_no: str
+    status: Literal["confirmed", "queued", "prepaid", "cancelled"]
+    qr_code: Optional[str] = None
+    eta: Optional[str] = None
+
+class Failure(BaseModel):
+    """T4失败记录"""
+    action_id: str
+    action_type: str
+    reason: str
+    error_code: str
+    fallback_options: List[dict] = []
+```
+
+### 4.1 T1: IntentParser（意图解析）
+
+```python
+# tools/t1_intent_parser.py
+
+class IntentParser:
+    """职责：将用户自然语言输入解析为结构化意图+场景权重向量"""
+    
+    def parse(self, raw_query: str, user_hint: Optional[dict] = None) -> UserIntent:
+        """
+        实现要点：
+        1. 关键词规则匹配判断 scene：
+           - family: 孩子/老婆/带娃/亲子/家庭/5岁
+           - friends: 朋友/兄弟/姐妹/聚会/4个人/男生/女生
+           - couple: 约会/女朋友/男朋友/二人世界/纪念日
+           - elderly: 爸妈/父母/长辈/老人/带他们
+           - explore: 远点/没去过/探索/全天/跨区
+        2. 提取时长（默认300分钟）、距离（默认5km，explore场景10km）
+        3. 根据 scene 输出不同的 weights 向量
+        4. 提取 soft_preferences（如"别太远""不要太累""有仪式感"）
+        5. 返回 UserIntent
+        """
+        pass
+```
+
+### 4.2 T2: NearbyRecommender（本地推荐引擎）
+
+```python
+# tools/t2_recommender.py
+
+class NearbyRecommender:
+    """职责：基于35条本地POI数据，做级联架构推荐（召回→精排→重排→序列生成）"""
+    
+    def __init__(self, poi_db: List[POI]):
+        """加载35条POI数据（JSON文件读入内存）"""
+        pass
+    
+    def recommend(self, intent: UserIntent, top_k: int = 3) -> List[Plan]:
+        """
+        实现要点（级联四步走）：
+        1. 召回（Recall）：
+           - 按 intent.scene 过滤标签（family→kid_friendly_tag, elderly→elderly_tag）
+           - 按 radius_km / district 过滤
+           - 按 decision_weight / suggested_duration 过滤
+        2. 精排（Rank）：
+           - 使用 intent.weights 对POI做多目标加权打分
+           - 权重 * 语义增强分数
+        3. 序列生成（Sequence Build）：
+           - 三段式：开场放电（户外/文化/公园）→ 主力消费（餐饮/电影）→ 收尾点缀（咖啡/甜品/散步）
+           - 检查时间衔接：start_time + suggested_duration + 15分钟交通 = end_time
+           - 确保同方案内 function_tag 不重复
+        4. 多样性重排（Diversity Rerank）：
+           - top_k=3套方案覆盖不同 vibe_tag
+           - 同方案内氛围有变化（户外→安静→热闹 或 安静→热闹→安静）
+        返回 List[Plan]
+        """
+        pass
+    
+    def _recall(self, intent: UserIntent) -> List[POI]:
+        """快速候选召回：标签过滤+距离过滤+时长过滤"""
+        pass
+    
+    def _rank(self, candidates: List[POI], weights: dict) -> List[POI]:
+        """多目标加权精排：sum(weight_i * score_i)"""
+        pass
+    
+    def _build_sequences(self, ranked: List[POI], duration: int, scene: str) -> List[List[PlanPOI]]:
+        """
+        三段式序列生成：
+        - 开场：户外/公园/博物馆（放电/文化，60-150分钟）
+        - 主力：餐饮/电影（消费核心，60-150分钟）
+        - 收尾：咖啡/甜品/Citywalk/酒吧（轻量，30-90分钟）
+        根据 scene 调整三段配比：
+        - family: 开场长（孩子放电），主力适中，收尾短（孩子要回家）
+        - elderly: 开场短（少走），主力长（坐着吃饭），收尾无（早回家）
+        """
+        pass
+    
+    def _diversify(self, sequences: List[List[PlanPOI]], top_k: int) -> List[Plan]:
+        """多样性控制：3套方案覆盖不同主题和氛围"""
+        pass
+```
+
+### 4.3 T2.5: SocialMediaChecker（社交验证器 — OpenCLI 驱动）⭐ 核心增强
+
+```python
+# tools/t2_5_social_checker.py
+
+class SocialReview(BaseModel):
+    """单条社交评价摘要"""
+    source: str                              # "小红书"/"微博"/"大众点评"
+    sentiment: Literal["positive", "negative", "neutral"]
+    key_quote: str                           # 20字以内原文摘要
+    recency: str                             # "3天内"/"1周内"/"1月内"
+
+class SocialCheckOutput(BaseModel):
+    """T2.5输出"""
+    poi_reviews: dict[str, List[SocialReview]]
+    adjusted_scores: dict[str, float]
+    red_flags: List[str]
+    downgrade_reasons: dict[str, str]
+    replaced_pois: dict[str, str]              # v2新增：被替换的POI映射
+
+class SocialMediaChecker:
+    """
+    职责：基于 OpenCLI 实时抓取社交平台 UGC 评价，对 T2 输出的候选方案
+    做第二轮动态验证与分数修正。实现从「静态推荐」到「动态推荐」的跨越。
+    
+    OpenCLI 调用方式：
+    - 通过 asyncio.create_subprocess_shell 调用本地 opencli 命令
+    - 输入：店名 + 平台名（xiaohongshu/weibo/dianping）
+    - 输出：JSON 格式的评价列表
+    - 解析 JSON → 情感分析 → 分数修正 → Red Flag 标记
+    """
+    
+    def __init__(self, social_db: dict, opencli_available: bool = False):
+        """
+        加载 Mock 社交评价库（social_db.json）作为保底。
+        opencli_available: 运行时检测 OpenCLI 是否安装可用。
+        """
+        pass
+    
+    async def check(self, plans: List[Plan], demo_mode: bool = False) -> List[Plan]:
+        """
+        实现要点：
+        1. 遍历3套方案中的每个POI，获取社交评价：
+           a) 若 opencli_available=True 且 (demo_mode=True 或 poi在白名单)：
+              → 调用 _fetch_via_opencli(poi.name, platform="xiaohongshu")
+           b) 否则：
+              → 读取本地 mock social_db
+        2. 情感分析（规则版或LLM版）：
+           - positive: +0.2~0.3
+           - negative: -0.3~-0.5（负面权重更高，风险厌恶）
+           - neutral: 0
+        3. Red Flag 检测（关键词匹配）：
+           - "排队久"/"排队2小时"/"等位久" → 排队预警，adjusted_score -= 0.5
+           - "装修"/"味道大"/"异味"/"甲醛" → 环境预警，adjusted_score -= 0.8
+           - "服务差"/"态度不好"/"不理人" → 服务预警，adjusted_score -= 0.4
+           - "孩子喜欢"/"适合带娃"/"亲子友好" → 亲子加分，adjusted_score += 0.3
+           - "拍照出片"/"网红"/"好看" → 氛围加分，adjusted_score += 0.2
+           - "关门了"/"暂停营业"/"装修闭店" → 阻断级，直接标记替换
+        4. 方案级决策：
+           - 若某POI修正后分数低于阈值（如从4.5降到3.5）：
+             → 调用 _find_fallback_poi() 从同行政区同function_tag备选池找最高分替换
+           - 若替换后方案结构破坏（如两个"主力消费"连在一起了）：
+             → 触发局部重排：保留其他POI，只重新生成该段
+        5. 在Plan上标注 social_adjusted=True，附加 red_flags 文案供前端展示
+        返回修正后的 List[Plan]
+        """
+        pass
+    
+    async def _fetch_via_opencli(self, poi_name: str, platform: str = "xiaohongshu") -> List[SocialReview]:
+        """
+        通过 OpenCLI 实时抓取社交平台评价。
+        
+        命令格式：opencli {platform} search "{poi_name}" --limit 10 -f json
+        前提：服务器已安装 OpenCLI（npm install -g opencli）+ Chrome 扩展 + 已登录目标平台
+        
+        实现步骤：
+        1. 构造命令字符串
+        2. asyncio.create_subprocess_shell 执行
+        3. 捕获 stdout，解析 JSON
+        4. 将 OpenCLI 原始输出映射为 List[SocialReview]
+        5. 若命令失败/超时/返回空，降级到 mock social_db
+        """
+        pass
+    
+    def _parse_opencli_output(self, raw_json: dict, poi_name: str) -> List[SocialReview]:
+        """
+        将 OpenCLI 返回的原始 JSON 结构转换为标准 SocialReview 列表。
+        需处理字段映射、编码、截断。
+        """
+        pass
+    
+    def _analyze_sentiment(self, reviews: List[SocialReview]) -> float:
+        """对单POI的多条评价做聚合情感打分"""
+        pass
+    
+    def _detect_red_flags(self, reviews: List[SocialReview]) -> List[str]:
+        """关键词匹配检测负面预警"""
+        pass
+    
+    def _find_fallback_poi(self, original: POI, pool: List[POI], intent: UserIntent) -> Optional[POI]:
+        """当某POI被社交验证降级后，找同行政区同function_tag且满足场景约束的备选"""
+        pass
+    
+    def _is_demo_poi(self, poi_id: str) -> bool:
+        """Demo模式下只给特定POI开OpenCLI，控制演示风险"""
+        pass
+```
+
+### 4.4 T3: VenueChecker（场所校验）
+
+```python
+# tools/t3_venue_checker.py
+
+class VenueChecker:
+    """职责：Mock校验方案可行性（排队/余位/营业时间冲突/临时闭店）"""
+    
+    async def check(self, plan: Plan) -> dict:
+        """
+        实现要点：
+        1. 遍历plan.timeline中的每个POI
+        2. Mock查询当前状态（随机延迟0.3-1.2s模拟网络）：
+           - 80% 返回正常
+           - 10% 返回 warning（排队30分钟/座位紧张）
+           - 10% 返回 blocking（满员/闭馆/临时闭店）
+        3. 故意对特定POI设置高异常率（Demo用）：
+           - r004（很久以前合生汇）60%概率排队60分钟
+           - r005（gaga）40%概率需要等位
+        4. 结合T2.5的red_flags做联合判断：
+           - 若T2.5已标记"排队久"且T3也返回排队 → 升级为blocking
+        5. 返回 {"is_feasible": bool, "issues": [{poi_id, type, severity, message}]}
+        """
+        pass
+```
+
+### 4.5 T4: PlanExecutor（计划执行器）
+
+```python
+# tools/t4_executor.py
+
+class PlanExecutor:
+    """职责：用户确认后，一键完成所有Mock下单/预约/配送动作"""
+    
+    async def execute(self, plan: Plan, user_confirm: bool, partial_modify: Optional[dict] = None) -> dict:
+        """
+        实现要点：
+        1. 安全闸门：user_confirm=False时直接拒绝
+        2. 局部修改支持（v2新增场景五）：
+           - 若 partial_modify 传入（如"把餐厅换成西贝"）：
+             → 只取消原餐厅订单，保留其他已确认订单
+             → 执行新餐厅订位，补差价/退差价
+        3. 拆解Action清单：
+           - 餐饮POI → reserve_restaurant
+           - 电影/展览POI → buy_ticket
+           - 蛋糕/鲜花 → order_delivery（依赖餐厅地址）
+           - 手工坊/猫咖 → book_experience
+           - 打车 → call_car（跨区场景）
+        4. 依赖编排（拓扑排序）：
+           - 独立Action并行执行
+           - 依赖Action串行执行（配送依赖餐厅地址）
+        5. Mock Dispatch：
+           - 调用 mock/dispatch_center.py
+           - 返回订单号/状态/ETA
+           - 故意让15-20%动作失败
+        6. 结果分类：
+           - all_success → 进T5
+           - partial → 返回fallback选项，用户二选一后重新执行差异部分
+           - failed → 阻断，返回降级方案
+        返回 {"status": str, "receipts": List[Receipt], "failures": List[Failure], "diff_cost": float}
+        """
+        pass
+    
+    def _build_actions(self, plan: Plan, modify_context: Optional[dict] = None) -> List[Action]:
+        """将Plan拆解为可执行原子动作清单，支持局部修改"""
+        pass
+    
+    def _group_by_dependencies(self, actions: List[Action]) -> List[List[Action]]:
+        """拓扑排序：独立组并行，依赖组串行"""
+        pass
+    
+    def _handle_partial_modify(self, original_plan: Plan, modify_request: dict) -> Tuple[Plan, List[Action]]:
+        """
+        处理场景五（临时改计划）：
+        1. 解析修改意图（换店/换时间/取消某段）
+        2. 保留未受影响的已确认订单
+        3. 生成差异Action（取消旧+预订新）
+        4. 计算差价
+        """
+        pass
+    
+    def _handle_failure(self, failure: Failure, plan: Plan) -> dict:
+        """异常处理：匹配错误码→降级策略→生成备选"""
+        pass
+```
+
+### 4.6 T5: PlanPublisher（发布器）
+
+```python
+# tools/t5_publisher.py
+
+class PlanPublisher:
+    """职责：将最终方案和订单凭证封装为IM分享卡片"""
+    
+    def publish(self, plan: Plan, receipts: List[Receipt], recipient: str, modify_history: Optional[List[dict]] = None) -> dict:
+        """
+        实现要点：
+        1. 生成自然语言时间线文案：
+           "搞定了，下午2点出发，先去XX自然博物馆看恐龙（预计玩到4点），
+            然后步行3分钟到XX轻食餐厅，蛋糕4点半送到前台。"
+        2. 若存在 modify_history（场景五）：
+           → 文案开头加"已按你的要求调整："
+           → 高亮变更部分（删除线+新增）
+        3. 结构化IM卡片Payload：
+           - title: "周六下午家庭出行方案"
+           - summary: 时间线 + 主题
+           - sections: 每个POI的凭证折叠展示
+           - total_cost: 总花费（含差价提示）
+           - diff_alert: 若局部修改产生差价，显示"+¥20"或"-¥15"
+           - actions: [{"label":"查看详情"}, {"label":"修改行程"}]
+        4. 根据 recipient 调整文案语气：
+           - "老婆" → 强调低卡套餐、孩子座椅、美甲服务
+           - "朋友" → 强调拍照点、氛围感、包间
+           - "父母" → 强调口味清淡、少走、早结束
+        返回 IM Payload（前端直接渲染）
+        """
+        pass
+    
+    def _generate_diff_summary(self, modify_history: List[dict]) -> str:
+        """将修改历史生成人类可读的变更摘要"""
+        pass
+```
+
+### 4.7 Agent编排核心（状态机调度）
+
+```python
+# agent/planner.py
+
+class PlanningAgent:
+    """
+    职责：调度经理，将T1-T2-T2.5-T3-T4-T5串成状态机流水线。
+    支持完整流程 + 局部修改流程（场景五）。
+    """
+    
+    def __init__(self):
+        self.t1 = IntentParser()
+        self.t2 = NearbyRecommender(load_poi_db())
+        self.t2_5 = SocialMediaChecker(
+            load_social_db(), 
+            opencli_available=check_opencli_installed()  # 运行时检测
+        )
+        self.t3 = VenueChecker()
+        self.t4 = PlanExecutor()
+        self.t5 = PlanPublisher()
+        self.state = "idle"
+        self.confirmed_orders = {}  # 已确认订单缓存（场景五用）
+    
+    async def plan(self, user_input: str, scene_hint: Optional[str] = None) -> AgentState:
+        """
+        第一阶段：生成方案（parsing → planning → social_checking → checking → awaiting_confirm）
+        1. T1解析意图
+        2. T2本地静态推荐（出3套候选）
+        3. T2.5社交动态验证（OpenCLI/Mock修正分数，标记Red Flag，必要时替换POI）
+        4. T3场所校验（Mock排队/余位）
+        5. 返回前端：3套最终方案 + 社交预警信息，等待用户确认
+        """
+        pass
+    
+    async def confirm_and_execute(self, plan_id: str, selected_plan: Plan) -> AgentState:
+        """
+        第二阶段：执行方案（awaiting_confirm → executing → fallback → done）
+        1. 接收用户选中的plan_id
+        2. T4执行（依赖编排+并行下单）
+        3. 缓存已确认订单到 confirmed_orders
+        4. 若partial失败 → 进入fallback状态
+        5. 若all_success → T5生成分享卡片，进入done状态
+        """
+        pass
+    
+    async def modify_plan(self, modify_request: dict) -> AgentState:
+        """
+        场景五：临时改计划
+        1. 解析修改意图（"把餐厅换成西贝"/"孩子困了换近点的"）
+        2. 从 confirmed_orders 中找出受影响的订单
+        3. 保留未受影响的POI和订单
+        4. 对受影响部分重新跑 T2（局部召回）→ T2.5 → T3
+        5. T4执行差异Action（取消旧+预订新）
+        6. T5生成带变更高亮的分享卡片
+        """
+        pass
+    
+    def _rebuild_with_fallback(self, plan: Plan, failures: List[Failure]) -> Plan:
+        """当T4部分失败时，用备选POI重建方案"""
+        pass
+```
+
+---
+
+## 5. 数据层设计
+
+### 5.1 POI 主数据（35条）
+- **存储**：`data/poi_db.json`
+- **结构**：见 4.0 `POI` 模型，含 v2 新增字段 `elderly_tag`、`elderly_score`
+
+### 5.2 社交评价库（T2.5/OpenCLI 燃料）
+- **存储**：`data/social_db.json`
+- **结构**：`{poi_id: [SocialReview, ...]}`
+- **生成方式**：
+  - 30条种子POI各预置 2-3 条模拟评价（正/负/中性混合）
+  - 支持 OpenCLI 实时补充（当 `opencli_available=True` 时，优先用 CLI 抓取，失败降级到本地库）
+
+### 5.3 OpenCLI 运行时检测
+```python
+# 启动时检测，决定 T2.5 走真实抓取还是 Mock
+def check_opencli_installed() -> bool:
+    """运行 `which opencli` 或 `opencli --version`，返回是否可用"""
+    pass
+```
+
+### 5.4 Mock 履约中心
+- **存储**：`mock/dispatch_center.py`
+- **新增**：支持 `cancel_order` 动作（场景五局部修改时需要取消旧订单）
+
+---
+
+## 6. 异常处理机制（扩展版）
+
+| 异常阶段 | 异常类型 | 处理策略 | 实现位置 |
+|:---|:---|:---|:---|
+| T2.5 社交验证 | OpenCLI命令失败/超时 | 降级到本地Mock库，不影响主流程 | `_fetch_via_opencli` |
+| T2.5 社交验证 | 某POI近期差评多/排队久/闭店 | 自动替换同类型备选POI，保留方案结构 | `_find_fallback_poi` |
+| T3 场所校验 | 餐厅满员/展览闭馆 | 标记blocking，该方案不展示或标红 | `VenueChecker.check` |
+| T4 执行 | 关键Action失败（餐厅订位失败） | 阻断整体，返回failed，引导用户重选 | `PlanExecutor.execute` |
+| T4 执行 | 非关键Action失败（蛋糕配送超区） | 返回partial + fallback_options（到店自取/换甜品） | `_handle_failure` |
+| T4 执行 | 依赖Action前置失败（餐厅没订到，蛋糕无法送） | 跳过依赖Action，记录failure，继续执行独立Action | `_group_by_dependencies` |
+| T4 执行 | 用户临时改计划（场景五） | 局部取消+局部重订，保留已确认订单，计算差价 | `_handle_partial_modify` |
+
+---
+
+## 7. 前端交互规范（对标美团「小美」）
+
+### 7.1 核心页面
+1. **聊天流**：左用户（白底灰边），右Agent（白底或极浅黄底）
+2. **方案卡片（3张）**：
+   - 顶部：主题标签 + 预计总价
+   - 中部：时间线 + 每个POI的社交验证标签（如「⚠️ 小红书：近期排队久」）
+   - 下部：雷达评分 + Red Flag 高亮
+   - 底部：「选这套，一键安排」按钮
+3. **确认页**：展开Action清单，每个Action有状态 + 社交评价摘要折叠
+4. **结果页**：「搞定了」文案 + 时间线 + 订单凭证折叠 + 「发给老婆/朋友」按钮
+5. **修改页（场景五）**：已确认订单置灰不可改，未执行部分可点击替换，显示实时差价
+
+---
+
+## 8. 项目结构
+
+```
+meituan-hackathon-s2/
+├── README.md
+├── design-doc.md
+├── main.py                          # FastAPI入口
+├── requirements.txt
+├── data/
+│   ├── poi_db.json                  # 35条POI（含语义增强字段）
+│   └── social_db.json               # T2.5社交评价Mock库
+├── models/
+│   └── schemas.py                   # 全局Pydantic模型
+├── tools/
+│   ├── __init__.py
+│   ├── t1_intent_parser.py          # T1
+│   ├── t2_recommender.py            # T2（核心）
+│   ├── t2_5_social_checker.py       # T2.5（OpenCLI驱动）
+│   ├── t3_venue_checker.py          # T3
+│   ├── t4_executor.py               # T4
+│   └── t5_publisher.py              # T5
+├── agent/
+│   ├── __init__.py
+│   └── planner.py                   # 状态机调度核心
+├── mock/
+│   └── dispatch_center.py           # Mock履约中心（支持cancel）
+└── frontend/
+    ├── src/
+    │   ├── App.jsx
+    │   └── components/
+    │       ├── ChatBubble.jsx
+    │       ├── PlanCard.jsx           # 含社交验证标签展示
+    │       ├── ReceiptCard.jsx
+    │       └── ModifyPanel.jsx        # 场景五：局部修改面板
+    └── package.json
+```
+
+---
+
+## 9. 开发优先级（MVP vs 增强）
+
+| 优先级 | 模块 | 天数 | 必须交付 |
+|:---|:---|:---|:---|
+| P0 | FastAPI骨架 + 35条数据读入 + 前端聊天页 | Day 1 | ✅ |
+| P0 | T1意图解析 + T2推荐引擎 | Day 2-3 | ✅ |
+| P0 | T2.5社交验证器（Mock模式跑通） | Day 3-4 | ✅ |
+| P0 | T3校验 + T4执行 + T5发布 | Day 4-5 | ✅ |
+| P0 | Agent状态机串成完整流水线 | Day 6 | ✅ |
+| P0 | 前端方案卡片 + 确认页 + 结果页 | Day 7 | ✅ |
+| P0 | Demo录制（家庭线+朋友线+异常降级） | Day 8 | ✅ |
+| **P1** | **T2.5 OpenCLI真实抓取（Demo高潮Case）** | **Day 7-8** | **强烈建议** |
+| P1 | 场景五（临时改计划）局部修改链路 | Day 8-9 | 有就做 |
+| P1 | 设计文档精修 | Day 9 | ✅ |
+| P2 | 场景三/四（情侣/长辈）完整Demo | Day 9 | 有就做 |
+| P2 | 性能优化 + 集成测试 | Day 10 | ✅ |

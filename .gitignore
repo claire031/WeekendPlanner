@@ -1,0 +1,34 @@
+# 环境变量文件（含 API Key，切勿提交）
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Windows reserved / temp files
+NUL
+~$*
+
+# Logs
+*.log
+
+# Node modules
+frontend/node_modules/
+
+# Claude settings
+.claude/
