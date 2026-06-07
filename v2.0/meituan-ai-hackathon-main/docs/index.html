@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>本地场景短时活动规划与执行 Agent — 项目设计文档</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --accent: #f97316;
+      --accent-light: #fff7ed;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+      --header-bg: #1e293b;
+      --header-text: #ffffff;
+      --success: #22c55e;
+      --success-light: #f0fdf4;
+      --info: #3b82f6;
+      --info-light: #eff6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 64px 24px 48px;
+      text-align: center;
+    }
+    header h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+    header p { font-size: 16px; opacity: 0.75; max-width: 640px; margin: 0 auto; }
+    .tagline {
+      display: inline-flex;
+      gap: 8px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tag {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+    .section {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .section h2 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 28px 0 14px;
+      color: var(--text);
+    }
+    .section p { margin-bottom: 12px; color: var(--text-secondary); }
+    .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-light);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .icon.blue { background: var(--info-light); color: var(--info); }
+    .icon.green { background: var(--success-light); color: var(--success); }
+
+    /* 痛点-巧思对应卡片 */
+    .pain-solution-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .ps-card {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: stretch;
+      background: var(--code-bg);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .ps-side {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ps-side.pain {
+      background: #fef2f2;
+      border-left: 4px solid #ef4444;
+    }
+    .ps-side.solution {
+      background: var(--success-light);
+      border-right: 4px solid var(--success);
+    }
+    .ps-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card);
+      font-size: 24px;
+      color: var(--text-secondary);
+    }
+    .ps-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .ps-label.pain-label { color: #dc2626; }
+    .ps-label.sol-label { color: #15803d; }
+    .ps-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ps-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 链路大卡片 */
+    .linkage-card {
+      background: linear-gradient(135deg, #fff 0%, #fefce8 100%);
+      border: 1px solid #fef08a;
+      border-radius: 16px;
+      padding: 28px;
+      margin-top: 16px;
+    }
+    .linkage-card.blue-theme {
+      background: linear-gradient(135deg, #fff 0%, #eff6ff 100%);
+      border-color: #bfdbfe;
+    }
+    .linkage-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .linkage-header h4 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .linkage-header .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .linkage-body p {
+      color: #475569;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    .scene-box {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 16px 20px;
+      border-radius: 0 12px 12px 0;
+      margin: 14px 0;
+    }
+    .scene-box p { margin: 0; color: #92400e; font-size: 14px; }
+    .scene-box strong { color: #78350f; }
+
+    /* 流程图样式 */
+    .flow-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 24px 0;
+      position: relative;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      padding: 8px 0;
+    }
+    .flow-node {
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      min-width: 120px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .flow-node.input { background: #fef2f2; color: #991b1b; border: 2px solid #fecaca; }
+    .flow-node.process { background: var(--info-light); color: #1e40af; border: 2px solid #bfdbfe; }
+    .flow-node.decision { background: #fffbeb; color: #92400e; border: 2px solid #fde68a; border-radius: 24px; }
+    .flow-node.output { background: var(--success-light); color: #14532d; border: 2px solid #86efac; }
+    .flow-node.data { background: #f3e8ff; color: #6b21a8; border: 2px solid #d8b4fe; }
+    .flow-arrow {
+      width: 24px;
+      height: 2px;
+      background: #cbd5e1;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .flow-arrow::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 0; height: 0;
+      border-left: 6px solid #cbd5e1;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+    .flow-vertical-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e2e8f0;
+      transform: translateX(-50%);
+      z-index: 1;
+    }
+
+    /* 管道式流程图（横向） */
+    .pipeline-chart {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+      padding: 20px;
+      background: var(--code-bg);
+      border-radius: 14px;
+    }
+    .pipe-node {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      min-width: 100px;
+    }
+    .pipe-node.t1 { background: #fef2f2; color: #991b1b; }
+    .pipe-node.t2 { background: #fff7ed; color: #9a3412; }
+    .pipe-node.t25 { background: #fffbeb; color: #92400e; }
+    .pipe-node.t3 { background: #ecfdf5; color: #065f46; }
+    .pipe-node.t4 { background: #eff6ff; color: #1e40af; }
+    .pipe-node.t5 { background: #f3e8ff; color: #6b21a8; }
+    .pipe-arrow {
+      font-size: 20px;
+      color: #94a3b8;
+    }
+    .pipe-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+    .pipe-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* 找搭子流程图 */
+    .buddy-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .buddy-step {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+    }
+    .buddy-step::after {
+      content: '→';
+      position: absolute;
+      right: -18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .buddy-step:last-child::after { display: none; }
+    .buddy-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-light);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .buddy-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .buddy-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* 推荐系统架构图 */
+    .arch-diagram {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .arch-box {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+    .arch-box.main {
+      grid-column: 1 / -1;
+      background: var(--header-bg);
+      color: #fff;
+      border-color: var(--header-bg);
+    }
+    .arch-box h5 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .arch-box p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .arch-box.main p { color: rgba(255,255,255,0.7); }
+    .arch-connector {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 24px;
+      color: #cbd5e1;
+      line-height: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 16px 0;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-weight: 600;
+      color: var(--text);
+      background: var(--code-bg);
+    }
+    td { color: var(--text-secondary); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.orange { background: var(--accent-light); color: #c2410c; }
+    .badge.green { background: #dcfce7; color: #15803d; }
+    .badge.blue { background: #dbeafe; color: #1d4ed8; }
+
+    ul { padding-left: 20px; margin: 12px 0; }
+    li { margin-bottom: 6px; color: var(--text-secondary); }
+
+    footer {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      header h1 { font-size: 24px; }
+      .section { padding: 20px; }
+      .ps-card { grid-template-columns: 1fr; }
+      .ps-arrow { display: none; }
+      .arch-diagram { grid-template-columns: 1fr; }
+      .buddy-step::after { display: none; }
+      .pipeline-chart { flex-direction: column; align-items: stretch; }
+      .pipe-arrow { transform: rotate(90deg); text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>本地场景短时活动规划与执行 Agent</h1>
+  <p>一句话生成可执行行程，从规划到社交全链路闭环</p>
+  <div class="tagline">
+    <span class="tag">FastAPI + React</span>
+    <span class="tag">T1-T5 Agent 架构</span>
+    <span class="tag">LLM 意图解析</span>
+    <span class="tag">社交验证增强</span>
+    <span class="tag">找搭子</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 1. 用户痛点 & 项目巧思（一一对应） -->
+  <div class="section">
+    <h2><span class="icon">1</span>用户痛点 & 项目巧思</h2>
+    <p style="margin-bottom:20px;">每一个巧思都对应一个真实场景中的用户痛点，两大核心链路分别解决"选择困难"和"社交惰性"。</p>
+
+    <div class="pain-solution-grid">
+      <!-- 痛点1 → 巧思1: 智能规划 -->
+      <div class="ps-card">
+        <div class="ps-side pain">
+          <div class="ps-label pain-label">用户痛点</div>
+          <div class="ps-title">选择困难 + 规划成本高</div>
+          <div class="ps-desc">周末想出门，打开大众点评、小红书、高德反复切换比对，查营业时间、算交通、看评论，30分钟过去了还没决定。</div>
+        </div>
+        <div class="ps-arrow">→</div>
+        <div class="ps-side solution">
+          <div class="ps-label sol-label">项目巧思</div>
+          <div class="ps-title">智能规划 Agent（链路一）</div>
+          <div class="ps-desc">一句话描述需求，T1-T5 Agent 自动完成意图解析、POI 推荐、社交验证、场所校验、生成 3 套候选方案，10 秒出结果。</div>
+        </div>
+      </div>
+
+      <!-- 痛点2 → 巧思2: 实时校验 -->
+      <div class="ps-card">
+        <div class="ps-side pain">
+          <div class="ps-label pain-label">用户痛点</div>
+          <div class="ps-title">信息可信度不确定</div>
+          <div class="ps-desc">网上攻略过时、餐厅临时闭店、景点排队 2 小时，到了现场才发现踩坑。</div>
+        </div>
+        <div class="ps-arrow">→</div>
+        <div class="ps-side solution">
+          <div class="ps-label sol-label">项目巧思</div>
+          <div class="ps-title">T2.5 社交验证 + T3 场所校验</div>
+          <div class="ps-desc">接入 Baidu Place API 实时抓取评分/评论/热力值，LLM 批量情感分析识别风险；自动校验营业时间、闭店、售罄状态，低分 POI 自动替换。</div>
+        </div>
+      </div>
+
+      <!-- 痛点3 → 巧思3: 找搭子 -->
+      <div class="ps-card">
+        <div class="ps-side pain">
+          <div class="ps-label pain-label">用户痛点</div>
+          <div class="ps-title">社交断层 + 不知道干嘛</div>
+          <div class="ps-desc">周五下班很累，周末想出去但不知道去哪；想找人一起但缺乏基于真实行程的匹配，陌生人社交信任成本高。</div>
+        </div>
+        <div class="ps-arrow">→</div>
+        <div class="ps-side solution">
+          <div class="ps-label sol-label">项目巧思</div>
+          <div class="ps-title">找搭子社交闭环（链路二）</div>
+          <div class="ps-desc">基于真实行程发布"找搭子"笔记，附带 AI 生成的行程卡片；其他用户可一键复刻行程或发送邀约；消息通知中心承接社交互动。</div>
+        </div>
+      </div>
+
+      <!-- 痛点4 → 巧思4: 一键复刻 -->
+      <div class="ps-card">
+        <div class="ps-side pain">
+          <div class="ps-label pain-label">用户痛点</div>
+          <div class="ps-title">看到别人行程好，但懒得自己规划</div>
+          <div class="ps-desc">刷到别人的周末路线很心动，但要把别人的行程转成自己的规划需求，重新输入、重新等待推荐，精力成本高。</div>
+        </div>
+        <div class="ps-arrow">→</div>
+        <div class="ps-side solution">
+          <div class="ps-label sol-label">项目巧思</div>
+          <div class="ps-title">一键复刻</div>
+          <div class="ps-desc">浏览社区笔记时，点击「一键复刻」直接提取笔记中的规划需求和时间线，跳过重新输入，秒级生成 3 套同款方案，极大降低决策成本。</div>
+        </div>
+      </div>
+
+      <!-- 痛点5 → 巧思5: 一键执行 -->
+      <div class="ps-card">
+        <div class="ps-side pain">
+          <div class="ps-label pain-label">用户痛点</div>
+          <div class="ps-title">规划与执行脱节</div>
+          <div class="ps-desc">方案想好了，订座、买票、排队仍然要手动操作多个 App，规划停留在纸面上。</div>
+        </div>
+        <div class="ps-arrow">→</div>
+        <div class="ps-side solution">
+          <div class="ps-label sol-label">项目巧思</div>
+          <div class="ps-title">一键执行 + 凭证聚合</div>
+          <div class="ps-desc">T4 Executor 自动识别 action_type（订座/买票/排队），Mock 调度中心生成订单号、二维码、预计时间；ResultCard 聚合展示所有凭证。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 两大核心链路 -->
+  <div class="section">
+    <h2><span class="icon blue">2</span>两大核心链路</h2>
+
+    <!-- 链路一：智能规划 -->
+    <div class="linkage-card blue-theme">
+      <div class="linkage-header">
+        <h4>链路一：智能规划</h4>
+        <span class="badge blue" style="background:#dbeafe; color:#1d4ed8;">解决选择困难</span>
+      </div>
+      <div class="linkage-body">
+        <p>用户只需用自然语言描述需求（如"周末带4岁娃去朝阳区玩"），系统自动完成从意图理解到方案输出的全流程，输出 3 套不同侧重点的候选方案（均衡版/省钱版/高分版）。</p>
+
+        <div class="scene-box">
+          <p><strong>场景示例：</strong> 用户输入"我想吃Wagas，然后附近逛一逛" → Agent 识别出 explicit_poi_names=["Wagas"] → 该 POI 跳过所有过滤直接置顶 → 推荐周边可逛地点 → 生成完整时间线。</p>
+        </div>
+
+        <h3 style="margin-top:20px;">T1-T5 管道流程</h3>
+        <div class="pipeline-chart">
+          <div class="pipe-group">
+            <div class="pipe-node t1">T1 意图解析</div>
+            <div class="pipe-sub">主题/人数/预算/显式POI</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-group">
+            <div class="pipe-node t2">T2 推荐系统</div>
+            <div class="pipe-sub">召回→精排→生成3套方案</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-group">
+            <div class="pipe-node t25">T2.5 社交验证</div>
+            <div class="pipe-sub">Baidu API + LLM情感分析</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-group">
+            <div class="pipe-node t3">T3 场所校验</div>
+            <div class="pipe-sub">营业时间/闭店/售罄</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-group">
+            <div class="pipe-node t4">T4 一键执行</div>
+            <div class="pipe-sub">订座/买票/排队</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-group">
+            <div class="pipe-node t5">T5 履约发布</div>
+            <div class="pipe-sub">生成分享文案+笔记</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 链路二：找搭子 -->
+    <div class="linkage-card">
+      <div class="linkage-header">
+        <h4>链路二：找搭子</h4>
+        <span class="badge orange" style="background:var(--accent-light); color:#c2410c;">解决社交惰性</span>
+      </div>
+      <div class="linkage-body">
+        <p>将"行程规划"与"社交匹配"通过笔记社区串联。用户不必自己规划，浏览社区中的真实行程笔记，既可以<b>一键复刻</b>整条行程直接执行，也可以<b>发送邀约</b>找发布者组队，大幅降低社交成本和规划精力损耗。</p>
+
+        <div class="scene-box">
+          <p><strong>场景示例（找搭子）：</strong> 周五晚上很累，但不想宅家 → 打开笔记社区 → 看到"什刹海→胡大→纯K"的朋友局笔记 → 点击"发送邀约" → 对方收到通知 → 组队成功。</p>
+        </div>
+        <div class="scene-box">
+          <p><strong>场景示例（一键复刻）：</strong> 刷到「奥林匹克森林公园→西贝→欢乐星球」亲子笔记 → 点击"一键复刻" → 系统自动提取行程中的时间线和地点 → 直接生成 3 套同款方案 → 选择执行，全程无需重新输入需求。</p>
+        </div>
+
+        <h3 style="margin-top:20px;">找搭子闭环流程</h3>
+        <div class="buddy-flow">
+          <div class="buddy-step">
+            <div class="buddy-icon">📝</div>
+            <div class="buddy-title">规划完成</div>
+            <div class="buddy-desc">Agent 生成方案后，用户可选择「一键执行」或「找搭子」</div>
+          </div>
+          <div class="buddy-step">
+            <div class="buddy-icon">🖼️</div>
+            <div class="buddy-title">AI 生成卡片</div>
+            <div class="buddy-desc">Canvas 将行程转为精美卡片图，预填入笔记编辑器</div>
+          </div>
+          <div class="buddy-step">
+            <div class="buddy-icon">🏷️</div>
+            <div class="buddy-title">发布笔记</div>
+            <div class="buddy-desc">打「找搭子」标签，附带 AI 文案和行程卡片</div>
+          </div>
+          <div class="buddy-step">
+            <div class="buddy-icon">👀</div>
+            <div class="buddy-title">浏览发现</div>
+            <div class="buddy-desc">其他用户看到笔记，可选择「一键复刻」同款行程，或「发送邀约」组队</div>
+          </div>
+          <div class="buddy-step">
+            <div class="buddy-icon">⚡</div>
+            <div class="buddy-title">一键复刻</div>
+            <div class="buddy-desc">提取笔记中的规划 Prompt 和时间线，秒级生成 3 套同款方案</div>
+          </div>
+          <div class="buddy-step">
+            <div class="buddy-icon">📩</div>
+            <div class="buddy-title">接收邀约</div>
+            <div class="buddy-desc">消息通知中心展示所有邀约，可标记已读</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Agent 架构（含推荐系统） -->
+  <div class="section">
+    <h2><span class="icon green">3</span>Agent 架构</h2>
+    <p>PlanningAgent 作为中央编排器，协调 T1-T5 各模块完成从意图到执行的全链路。</p>
+
+    <div class="arch-diagram">
+      <div class="arch-box main">
+        <h5>PlanningAgent（中央编排器）</h5>
+        <p>持有 poi_db + social_db 数据上下文，驱动 T1→T2→T2.5→T3→T4→T5 全流程</p>
+      </div>
+      <div class="arch-connector">↓</div>
+
+      <div class="arch-box">
+        <h5>T1 意图解析</h5>
+        <p>规则+LLM 混合解析，提取 explicit_poi_names（显式店名锁定）</p>
+      </div>
+      <div class="arch-box">
+        <h5>T2 推荐系统</h5>
+        <p>主题→function_tags 映射，多路召回，生成 3 套变体方案</p>
+      </div>
+      <div class="arch-box">
+        <h5>T2.5 社交验证</h5>
+        <p>Baidu API 实时数据 + LLM 情感分析，自动替换低分 POI</p>
+      </div>
+
+      <div class="arch-connector">↓</div>
+
+      <div class="arch-box">
+        <h5>T3 场所校验</h5>
+        <p>营业时间匹配、闭店检测、售罄预警</p>
+      </div>
+      <div class="arch-box">
+        <h5>T4 执行器</h5>
+        <p>Mock 调度中心模拟订座/买票/排队全流程</p>
+      </div>
+      <div class="arch-box">
+        <h5>T5 发布器</h5>
+        <p>生成小红书风格分享文案 + 结构化摘要</p>
+      </div>
+    </div>
+
+    <h3>推荐系统核心机制</h3>
+    <ul>
+      <li><strong>主题映射：</strong>将用户自然语言主题（如"亲子""约会"）映射为 function_tags 序列（[park, restaurant, amusement]）</li>
+      <li><strong>多路召回：</strong>按地点、预算、评分 ≥4.0 过滤，按 function_tag 分组候选</li>
+      <li><strong>显式 POI 锁定：</strong>用户提到的具体店名强制置顶，跳过常规过滤，得分 +3.0</li>
+      <li><strong>多样性生成：</strong>3 套变体分别优化均衡/成本/评分，满足不同偏好</li>
+      <li><strong>社交增强排序：</strong>T2.5 用 Baidu 实时评分 + LLM 情感得分重新排序，淘汰低质 POI</li>
+    </ul>
+  </div>
+
+  <!-- 4. 数据流转（图表形式） -->
+  <div class="section">
+    <h2><span class="icon">4</span>数据流转链路</h2>
+
+    <h3>智能规划链路</h3>
+    <div style="background:var(--code-bg); border-radius:14px; padding:24px; margin:16px 0;">
+      <div class="flow-chart">
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node input">用户自然语言输入</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center; gap:16px;">
+          <div class="flow-node process">T1 意图解析<br><small style="opacity:0.7">提取主题/人数/POI</small></div>
+          <div class="flow-node data" style="min-width:140px;">POI 数据库<br><small style="opacity:0.7">75条POI + Excel</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node process">T2 推荐系统<br><small style="opacity:0.7">召回→精排→3套方案</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center; gap:16px;">
+          <div class="flow-node process">T2.5 社交验证<br><small style="opacity:0.7">Baidu API + LLM分析</small></div>
+          <div class="flow-node data" style="min-width:140px;">社交评价库<br><small style="opacity:0.7">29条POI评论</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node decision">T3 场所校验<br><small style="opacity:0.7">营业/闭店/排队</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center; gap:20px;">
+          <div class="flow-node output">Plan A 均衡版</div>
+          <div class="flow-node output">Plan B 省钱版</div>
+          <div class="flow-node output">Plan C 高分版</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓ 用户选择</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node process">T4 一键执行<br><small style="opacity:0.7">订座/买票/排队</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node output">订单凭证 + ResultCard</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>找搭子链路</h3>
+    <div style="background:var(--code-bg); border-radius:14px; padding:24px; margin:16px 0;">
+      <div class="flow-chart">
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node input">用户完成规划 / 浏览笔记</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center; gap:16px;">
+          <div class="flow-node decision">点击「找搭子」</div>
+          <div class="flow-node decision">或浏览到「找搭子」笔记</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node process">Canvas 生成行程卡片<br><small style="opacity:0.7">base64 PNG</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node process">AI 辅助笔记编辑<br><small style="opacity:0.7">AI文案 + AI生图 + 卡片</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node output">发布「找搭子」笔记<br><small style="opacity:0.7">SQLite 持久化</small></div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center; gap:16px;">
+          <div class="flow-node input">其他用户浏览</div>
+        </div>
+        <div class="flow-row" style="justify-content:center; gap:20px;">
+          <div class="flow-node output">一键复刻行程<br><small style="opacity:0.7">提取 Prompt → T1-T5 生成方案</small></div>
+          <div class="flow-node process">发送邀约</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div style="font-size:20px; color:#cbd5e1;">↓</div>
+        </div>
+        <div class="flow-row" style="justify-content:center;">
+          <div class="flow-node output">消息通知中心<br><small style="opacity:0.7">邀约列表 + 已读状态</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. AI 辅助笔记生成 -->
+  <div class="section">
+    <h2><span class="icon green">5</span>AI 辅助笔记生成</h2>
+    <p>将行程的"消费后分享"环节自动化，三位一体的内容生产工具。</p>
+
+    <div class="feature-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:16px;">
+      <div style="background:var(--code-bg); border-radius:12px; padding:20px;">
+        <h4 style="font-size:15px; font-weight:700; margin-bottom:8px;">📝 AI 文案生成</h4>
+        <p style="font-size:13px; color:var(--text-secondary); margin:0;">基于行程时间线 POI 信息，调用 LLM 自动生成小红书风格文案，保留人工编辑权。</p>
+      </div>
+      <div style="background:var(--code-bg); border-radius:12px; padding:20px;">
+        <h4 style="font-size:15px; font-weight:700; margin-bottom:8px;">🖼️ AI 生图</h4>
+        <p style="font-size:13px; color:var(--text-secondary); margin:0;">调用 pollinations.ai 免费接口，根据地点关键词生成氛围图，一键插入笔记。</p>
+      </div>
+      <div style="background:var(--code-bg); border-radius:12px; padding:20px;">
+        <h4 style="font-size:15px; font-weight:700; margin-bottom:8px;">🎨 行程卡片成图</h4>
+        <p style="font-size:13px; color:var(--text-secondary); margin:0;">Canvas API 将结构化 plan 转为精美卡片（深色 Header + 时间线 + 费用），可保存发朋友圈。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 技术栈 -->
+  <div class="section">
+    <h2><span class="icon blue">6</span>技术栈</h2>
+    <table>
+      <tr><th>层级</th><th>技术选型</th></tr>
+      <tr><td>后端</td><td>Python 3.11 · FastAPI · Pydantic v2 · SQLite</td></tr>
+      <tr><td>前端</td><td>React 18 · Vite · HTML5 Canvas · FileReader API</td></tr>
+      <tr><td>AI</td><td>OpenAI-compatible LLM · pollinations.ai 图像生成 · Canvas 可视化</td></tr>
+      <tr><td>数据</td><td>Excel (POI源) · SQLite (笔记/行程) · Baidu Place API (实时社交数据)</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<footer>
+  <p>本地场景短时活动规划与执行 Agent · 项目设计文档</p>
+</footer>
+
+</body>
+</html>
