@@ -1,0 +1,434 @@
+[
+  {
+    "name": "太二酸菜鱼(朝阳大悦城店)",
+    "category_l1": "餐饮",
+    "category_l2": "川菜",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 123
+  },
+  {
+    "name": "温野菜日本涮涮锅(太古里店)",
+    "category_l1": "餐饮",
+    "category_l2": "日料",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 198
+  },
+  {
+    "name": "Wagas(中关村店)",
+    "category_l1": "餐饮",
+    "category_l2": "轻食",
+    "district": "海淀区",
+    "rating": 4.3,
+    "avg_price": 80
+  },
+  {
+    "name": "唐宫海鲜舫(丽都店)",
+    "category_l1": "餐饮",
+    "category_l2": "粤菜",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 280
+  },
+  {
+    "name": "Morton莫尔顿牛排坊",
+    "category_l1": "餐饮",
+    "category_l2": "西餐",
+    "district": "西城区",
+    "rating": 4.6,
+    "avg_price": 650
+  },
+  {
+    "name": "胡大饭馆(簋街总店)",
+    "category_l1": "餐饮",
+    "category_l2": "川菜",
+    "district": "东城区",
+    "rating": 4.4,
+    "avg_price": 150
+  },
+  {
+    "name": "将太无二(五道口店)",
+    "category_l1": "餐饮",
+    "category_l2": "日料",
+    "district": "海淀区",
+    "rating": 4.3,
+    "avg_price": 120
+  },
+  {
+    "name": "Home Thai(三里屯店)",
+    "category_l1": "餐饮",
+    "category_l2": "东南亚菜",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 130
+  },
+  {
+    "name": "鳗事鱼意(中关村店)",
+    "category_l1": "餐饮",
+    "category_l2": "日料",
+    "district": "海淀区",
+    "rating": 4.4,
+    "avg_price": 160
+  },
+  {
+    "name": "Tiagogo(三里屯店)",
+    "category_l1": "餐饮",
+    "category_l2": "西餐",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 180
+  },
+  {
+    "name": "海底捞火锅(望京店)",
+    "category_l1": "餐饮",
+    "category_l2": "火锅",
+    "district": "朝阳区",
+    "rating": 4.7,
+    "avg_price": 140
+  },
+  {
+    "name": "Blue Frog蓝蛙(中关村店)",
+    "category_l1": "餐饮",
+    "category_l2": "西餐",
+    "district": "海淀区",
+    "rating": 4.3,
+    "avg_price": 150
+  },
+  {
+    "name": "金鼎轩(地坛店)",
+    "category_l1": "餐饮",
+    "category_l2": "粤菜",
+    "district": "东城区",
+    "rating": 4.2,
+    "avg_price": 90
+  },
+  {
+    "name": "峨眉酒家(地安门店)",
+    "category_l1": "餐饮",
+    "category_l2": "川菜",
+    "district": "西城区",
+    "rating": 4.3,
+    "avg_price": 110
+  },
+  {
+    "name": "莆田餐厅(国贸店)",
+    "category_l1": "餐饮",
+    "category_l2": "粤菜",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 200
+  },
+  {
+    "name": "潮堂(中关村店)",
+    "category_l1": "餐饮",
+    "category_l2": "粤菜",
+    "district": "海淀区",
+    "rating": 4.4,
+    "avg_price": 160
+  },
+  {
+    "name": "西贝莜面村(西单店)",
+    "category_l1": "餐饮",
+    "category_l2": "西北菜",
+    "district": "西城区",
+    "rating": 4.4,
+    "avg_price": 100
+  },
+  {
+    "name": "庆丰包子铺(前门大街店)",
+    "category_l1": "餐饮",
+    "category_l2": "小吃",
+    "district": "东城区",
+    "rating": 4.0,
+    "avg_price": 30
+  },
+  {
+    "name": "大董(团结湖店)",
+    "category_l1": "餐饮",
+    "category_l2": "烤鸭",
+    "district": "朝阳区",
+    "rating": 4.7,
+    "avg_price": 400
+  },
+  {
+    "name": "很久以前羊肉串(簋街店)",
+    "category_l1": "餐饮",
+    "category_l2": "烧烤",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 120
+  },
+  {
+    "name": "杨记兴臭鳜鱼(中关村店)",
+    "category_l1": "餐饮",
+    "category_l2": "徽菜",
+    "district": "海淀区",
+    "rating": 4.3,
+    "avg_price": 130
+  },
+  {
+    "name": "巴奴毛肚火锅(三里屯店)",
+    "category_l1": "餐饮",
+    "category_l2": "火锅",
+    "district": "朝阳区",
+    "rating": 4.6,
+    "avg_price": 165
+  },
+  {
+    "name": "西贝莜面村(中关村店)",
+    "category_l1": "餐饮",
+    "category_l2": "西北菜",
+    "district": "海淀区",
+    "rating": 4.4,
+    "avg_price": 98
+  },
+  {
+    "name": "护国寺小吃(护国寺总店)",
+    "category_l1": "餐饮",
+    "category_l2": "小吃",
+    "district": "西城区",
+    "rating": 4.2,
+    "avg_price": 35
+  },
+  {
+    "name": "花厨(国贸店)",
+    "category_l1": "餐饮",
+    "category_l2": "西餐",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 220
+  },
+  {
+    "name": "四季民福烤鸭店(故宫店)",
+    "category_l1": "餐饮",
+    "category_l2": "烤鸭",
+    "district": "东城区",
+    "rating": 4.8,
+    "avg_price": 180
+  },
+  {
+    "name": "很久以前羊肉串(丰台万达店)",
+    "category_l1": "餐饮",
+    "category_l2": "烧烤",
+    "district": "丰台区",
+    "rating": 4.5,
+    "avg_price": 115
+  },
+  {
+    "name": "徽商故里(中关村店)",
+    "category_l1": "餐饮",
+    "category_l2": "徽菜",
+    "district": "海淀区",
+    "rating": 4.3,
+    "avg_price": 140
+  },
+  {
+    "name": "Shake Shack(三里屯店)",
+    "category_l1": "餐饮",
+    "category_l2": "汉堡",
+    "district": "朝阳区",
+    "rating": 4.2,
+    "avg_price": 85
+  },
+  {
+    "name": "老诚一锅羊蝎子(西单店)",
+    "category_l1": "餐饮",
+    "category_l2": "火锅",
+    "district": "西城区",
+    "rating": 4.4,
+    "avg_price": 110
+  },
+  {
+    "name": "奥林匹克森林公园",
+    "category_l1": "免费活动",
+    "category_l2": "公园",
+    "district": "朝阳区",
+    "rating": 4.6,
+    "avg_price": 0
+  },
+  {
+    "name": "香山公园(免费区域)",
+    "category_l1": "免费活动",
+    "category_l2": "爬山",
+    "district": "海淀区",
+    "rating": 4.5,
+    "avg_price": 0
+  },
+  {
+    "name": "什刹海胡同Citywalk",
+    "category_l1": "免费活动",
+    "category_l2": "citywalk",
+    "district": "西城区",
+    "rating": 4.4,
+    "avg_price": 0
+  },
+  {
+    "name": "朝阳公园",
+    "category_l1": "免费活动",
+    "category_l2": "公园",
+    "district": "朝阳区",
+    "rating": 4.3,
+    "avg_price": 0
+  },
+  {
+    "name": "百望山森林公园",
+    "category_l1": "免费活动",
+    "category_l2": "爬山",
+    "district": "海淀区",
+    "rating": 4.4,
+    "avg_price": 0
+  },
+  {
+    "name": "大运河森林公园",
+    "category_l1": "免费活动",
+    "category_l2": "绿道",
+    "district": "通州区",
+    "rating": 4.5,
+    "avg_price": 0
+  },
+  {
+    "name": "前门大街-大栅栏文化游",
+    "category_l1": "免费活动",
+    "category_l2": "citywalk",
+    "district": "东城区",
+    "rating": 4.2,
+    "avg_price": 0
+  },
+  {
+    "name": "颐和园(北宫门免费徒步线)",
+    "category_l1": "免费活动",
+    "category_l2": "公园",
+    "district": "海淀区",
+    "rating": 4.8,
+    "avg_price": 0
+  },
+  {
+    "name": "温榆河滨水绿道",
+    "category_l1": "免费活动",
+    "category_l2": "滨江",
+    "district": "朝阳区",
+    "rating": 4.3,
+    "avg_price": 0
+  },
+  {
+    "name": "南海子湿地公园",
+    "category_l1": "免费活动",
+    "category_l2": "湖泊",
+    "district": "大兴区",
+    "rating": 4.4,
+    "avg_price": 0
+  },
+  {
+    "name": "798艺术区自由观展",
+    "category_l1": "免费活动",
+    "category_l2": "免费展览",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 0
+  },
+  {
+    "name": "首钢园工业遗址漫步",
+    "category_l1": "免费活动",
+    "category_l2": "工业遗址",
+    "district": "石景山区",
+    "rating": 4.6,
+    "avg_price": 0
+  },
+  {
+    "name": "万达影城(CBD店)",
+    "category_l1": "娱乐",
+    "category_l2": "电影院",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 65
+  },
+  {
+    "name": "博纳国际影城(中关村店)",
+    "category_l1": "娱乐",
+    "category_l2": "电影院",
+    "district": "海淀区",
+    "rating": 4.6,
+    "avg_price": 70
+  },
+  {
+    "name": "teamLab无相艺术空间",
+    "category_l1": "娱乐",
+    "category_l2": "展览",
+    "district": "朝阳区",
+    "rating": 4.7,
+    "avg_price": 198
+  },
+  {
+    "name": "故宫陶瓷馆",
+    "category_l1": "娱乐",
+    "category_l2": "博物馆",
+    "district": "东城区",
+    "rating": 4.8,
+    "avg_price": 60
+  },
+  {
+    "name": "陶艺时光手工坊",
+    "category_l1": "娱乐",
+    "category_l2": "手工坊",
+    "district": "西城区",
+    "rating": 4.4,
+    "avg_price": 158
+  },
+  {
+    "name": "X先生密室逃脱(三里屯店)",
+    "category_l1": "娱乐",
+    "category_l2": "密室逃脱",
+    "district": "朝阳区",
+    "rating": 4.5,
+    "avg_price": 218
+  },
+  {
+    "name": "推理大师剧本杀",
+    "category_l1": "娱乐",
+    "category_l2": "剧本杀",
+    "district": "海淀区",
+    "rating": 4.3,
+    "avg_price": 168
+  },
+  {
+    "name": "欢乐星球室内游乐园",
+    "category_l1": "娱乐",
+    "category_l2": "游乐园",
+    "district": "丰台区",
+    "rating": 4.2,
+    "avg_price": 128
+  },
+  {
+    "name": "纯K(工体店)",
+    "category_l1": "娱乐",
+    "category_l2": "KTV",
+    "district": "朝阳区",
+    "rating": 4.6,
+    "avg_price": 150
+  },
+  {
+    "name": "单立人脱口秀",
+    "category_l1": "娱乐",
+    "category_l2": "脱口秀",
+    "district": "东城区",
+    "rating": 4.5,
+    "avg_price": 120
+  },
+  {
+    "name": "国家大剧院(戏剧场)",
+    "category_l1": "娱乐",
+    "category_l2": "剧院",
+    "district": "西城区",
+    "rating": 4.9,
+    "avg_price": 280
+  },
+  {
+    "name": "猫的天空之城猫咖",
+    "category_l1": "娱乐",
+    "category_l2": "猫咖",
+    "district": "朝阳区",
+    "rating": 4.4,
+    "avg_price": 68
+  }
+]

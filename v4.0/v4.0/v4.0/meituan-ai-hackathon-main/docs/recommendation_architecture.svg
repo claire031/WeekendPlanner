@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1120" viewBox="0 0 1440 1120" role="img" aria-labelledby="title desc">
+  <title id="title">推荐层架构流程图</title>
+  <desc id="desc">用户输入经过意图解析、本地语义库、高德地点增强、百度社交信号增强、推荐排序、社交验证和场所校验，最终输出三套方案。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a6d31"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#895200" flood-opacity="0.13"/>
+    </filter>
+    <style>
+      .bg { fill: #fffaf0; }
+      .band { fill: #fff3d7; }
+      .node { fill: #ffffff; stroke: #f1cf8a; stroke-width: 2; filter: url(#shadow); }
+      .primary { fill: #fb8500; stroke: #e67800; }
+      .primaryText { fill: #ffffff; font-weight: 800; }
+      .amap { fill: #eaf7ff; stroke: #8bc7e8; }
+      .baidu { fill: #edf4ff; stroke: #9dbcf7; }
+      .local { fill: #f3fbef; stroke: #a9d99a; }
+      .mock { fill: #fff0ef; stroke: #f3aaa3; }
+      .text { fill: #1a1918; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; font-size: 21px; font-weight: 720; text-anchor: middle; dominant-baseline: middle; }
+      .small { font-size: 18px; font-weight: 650; }
+      .label { fill: #7d6539; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; font-size: 18px; font-weight: 800; text-anchor: middle; }
+      .line { fill: none; stroke: #8a6d31; stroke-width: 2.5; marker-end: url(#arrow); }
+      .lineLight { fill: none; stroke: #c59a4c; stroke-width: 2; marker-end: url(#arrow); }
+      .sectionTitle { fill: #8a5a00; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif; font-size: 22px; font-weight: 900; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1440" height="1120" rx="24"/>
+  <rect class="band" x="70" y="92" width="1300" height="930" rx="20"/>
+  <text class="sectionTitle" x="720" y="58">推荐层架构：真实 API + 本地语义库 + LLM 解释层</text>
+
+  <g id="nodes">
+    <rect class="node primary" x="615" y="110" width="210" height="62" rx="10"/>
+    <text class="text primaryText" x="720" y="141">用户输入</text>
+
+    <rect class="node primary" x="600" y="220" width="240" height="64" rx="10"/>
+    <text class="text primaryText" x="720" y="252">T1 意图解析</text>
+
+    <rect class="node local" x="135" y="340" width="250" height="62" rx="10"/>
+    <text class="text" x="260" y="371">本地 POI 语义库</text>
+
+    <rect class="node amap" x="520" y="340" width="250" height="62" rx="10"/>
+    <text class="text" x="645" y="371">高德地点增强</text>
+
+    <rect class="node baidu" x="925" y="340" width="270" height="62" rx="10"/>
+    <text class="text" x="1060" y="371">百度社交信号增强</text>
+
+    <rect class="node amap" x="405" y="450" width="170" height="52" rx="9"/>
+    <text class="text small" x="490" y="476">真实地点</text>
+
+    <rect class="node amap" x="595" y="450" width="190" height="52" rx="9"/>
+    <text class="text small" x="690" y="476">真实距离/路线</text>
+
+    <rect class="node amap" x="405" y="525" width="170" height="52" rx="9"/>
+    <text class="text small" x="490" y="551">真实营业时间</text>
+
+    <rect class="node amap" x="595" y="525" width="190" height="52" rx="9"/>
+    <text class="text small" x="690" y="551">真实天气</text>
+
+    <rect class="node baidu" x="865" y="450" width="160" height="52" rx="9"/>
+    <text class="text small" x="945" y="476">真实评分</text>
+
+    <rect class="node baidu" x="1045" y="450" width="160" height="52" rx="9"/>
+    <text class="text small" x="1125" y="476">评论数</text>
+
+    <rect class="node baidu" x="865" y="525" width="160" height="52" rx="9"/>
+    <text class="text small" x="945" y="551">图片数</text>
+
+    <rect class="node baidu" x="1045" y="525" width="180" height="52" rx="9"/>
+    <text class="text small" x="1135" y="551">收藏/签到/热度</text>
+
+    <rect class="node primary" x="580" y="645" width="280" height="66" rx="10"/>
+    <text class="text primaryText" x="720" y="678">统一 POI 候选池</text>
+
+    <rect class="node" x="152" y="780" width="200" height="58" rx="10"/>
+    <text class="text small" x="252" y="809">T2 候选召回</text>
+
+    <rect class="node" x="422" y="780" width="200" height="58" rx="10"/>
+    <text class="text small" x="522" y="809">T2 精排打分</text>
+
+    <rect class="node" x="692" y="780" width="200" height="58" rx="10"/>
+    <text class="text small" x="792" y="809">T2 行程编排</text>
+
+    <rect class="node" x="962" y="780" width="220" height="58" rx="10"/>
+    <text class="text small" x="1072" y="809">T2 多样性重排</text>
+
+    <rect class="node baidu" x="585" y="910" width="270" height="62" rx="10"/>
+    <text class="text" x="720" y="941">T2.5 社交验证</text>
+
+    <rect class="node baidu" x="335" y="1010" width="210" height="52" rx="9"/>
+    <text class="text small" x="440" y="1036">百度真实热度校验</text>
+
+    <rect class="node local" x="590" y="1010" width="210" height="52" rx="9"/>
+    <text class="text small" x="695" y="1036">本地 social_db 兜底</text>
+
+    <rect class="node" x="845" y="1010" width="190" height="52" rx="9"/>
+    <text class="text small" x="940" y="1036">LLM 风险解释</text>
+
+    <rect class="node amap" x="1030" y="910" width="250" height="62" rx="10"/>
+    <text class="text" x="1155" y="941">T3 场所校验</text>
+
+    <rect class="node amap" x="1070" y="1010" width="250" height="52" rx="9"/>
+    <text class="text small" x="1195" y="1036">高德营业/路线/天气复核</text>
+
+    <rect class="node mock" x="1080" y="1080" width="230" height="52" rx="9" transform="translate(0 -40)"/>
+    <text class="text small" x="1195" y="1066">排队/余位 Mock</text>
+
+    <rect class="node primary" x="555" y="1045" width="330" height="62" rx="10" transform="translate(0 -10)"/>
+    <text class="text primaryText" x="720" y="1066">最终 3 套方案</text>
+  </g>
+
+  <g id="edges">
+    <path class="line" d="M720 172 L720 220"/>
+    <path class="line" d="M675 284 C585 315 410 330 300 340"/>
+    <path class="line" d="M720 284 L665 340"/>
+    <path class="line" d="M765 284 C855 315 995 325 1050 340"/>
+
+    <path class="lineLight" d="M610 402 L510 450"/>
+    <path class="lineLight" d="M645 402 L680 450"/>
+    <path class="lineLight" d="M610 402 C540 435 500 485 490 525"/>
+    <path class="lineLight" d="M660 402 C710 440 710 490 690 525"/>
+
+    <path class="lineLight" d="M1035 402 L955 450"/>
+    <path class="lineLight" d="M1075 402 L1120 450"/>
+    <path class="lineLight" d="M1035 402 C970 450 945 500 945 525"/>
+    <path class="lineLight" d="M1085 402 C1145 450 1150 500 1135 525"/>
+
+    <path class="line" d="M260 402 C260 560 505 640 580 670"/>
+    <path class="line" d="M490 502 C505 580 585 620 630 645"/>
+    <path class="line" d="M690 502 C700 570 710 615 715 645"/>
+    <path class="line" d="M490 577 C535 625 570 645 610 665"/>
+    <path class="line" d="M690 577 C700 615 708 635 715 645"/>
+    <path class="line" d="M945 502 C910 590 835 625 780 645"/>
+    <path class="line" d="M1125 502 C1035 600 900 635 845 665"/>
+    <path class="line" d="M945 577 C895 625 835 650 800 665"/>
+    <path class="line" d="M1135 577 C1035 650 925 670 860 678"/>
+
+    <path class="line" d="M630 711 C520 750 395 770 352 795"/>
+    <path class="line" d="M352 809 L422 809"/>
+    <path class="line" d="M622 809 L692 809"/>
+    <path class="line" d="M892 809 L962 809"/>
+    <path class="line" d="M1072 838 C1045 895 895 925 855 935"/>
+
+    <path class="lineLight" d="M680 972 C610 1000 520 1018 545 1036"/>
+    <path class="lineLight" d="M710 972 L695 1010"/>
+    <path class="lineLight" d="M760 972 C825 1000 895 1010 940 1010"/>
+
+    <path class="line" d="M855 941 L1030 941"/>
+    <path class="lineLight" d="M1155 972 L1195 1010"/>
+    <path class="lineLight" d="M1180 972 L1195 1040"/>
+    <path class="line" d="M1030 965 C945 1015 880 1035 885 1056"/>
+  </g>
+
+  <g id="legend">
+    <rect x="72" y="1040" width="24" height="24" rx="5" fill="#eaf7ff" stroke="#8bc7e8"/>
+    <text class="label" x="165" y="1059">高德真实数据</text>
+    <rect x="255" y="1040" width="24" height="24" rx="5" fill="#edf4ff" stroke="#9dbcf7"/>
+    <text class="label" x="357" y="1059">百度社交信号</text>
+    <rect x="465" y="1040" width="24" height="24" rx="5" fill="#f3fbef" stroke="#a9d99a"/>
+    <text class="label" x="555" y="1059">本地兜底</text>
+    <rect x="650" y="1040" width="24" height="24" rx="5" fill="#fff0ef" stroke="#f3aaa3"/>
+    <text class="label" x="742" y="1059">Mock 能力</text>
+  </g>
+</svg>

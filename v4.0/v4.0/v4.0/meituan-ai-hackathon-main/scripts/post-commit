@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 配置
+CHANGELOG="$(pwd)/CHANGELOG.md"
+COMMIT_MSG_FILE="${1:-}"
+[[ ! -f "$CHANGELOG" ]] && exit 0
+
+# 检测是否是 changelog 相关的 commit（避免循环）
+commit_msg=$(git log -1 --pretty='%B' 2>/dev/null || echo "")
+if echo "$commit_msg" | grep -qi "changelog"; then
+    exit 0
+fi
+
+# 获取本次 commit 修改的文件（排除特定目录）
+changed_files=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -vE '^(frontend/node_modules|.git|docs/_build)' || echo "")
+
+# 如果没有修改文件，退出
+[[ -z "$changed_files" ]] && exit 0
+
+# 根据修改的文件生成变更描述
+generate_changes() {
+    local changes=()
+    local additions=()
+    local deletions=()
+
+    while IFS= read -r file; do
+        [[ -z "$file" ]] && continue
+
+        case "$file" in
+            frontend/src/App.jsx)
+                additions+=("前端主组件 (App.jsx)")
+                ;;
+            frontend/src/components/*.jsx)
+                local name=$(basename "$file" .jsx)
+                additions+=("前端组件 ($name)")
+                ;;
+            frontend/src/*.jsx)
+                local name=$(basename "$file" .jsx)
+                additions+=("前端页面 ($name)")
+                ;;
+            main.py|backend/*.py)
+                local name=$(basename "$file" .py)
+                [[ "$name" == "main" ]] && name="后端 API"
+                additions+=("后端 ($name)")
+                ;;
+            agent/*.py|tools/*.py|config/*.py|models/*.py)
+                local name=$(basename "$file" .py)
+                additions+=("核心模块 ($name)")
+                ;;
+            frontend/src/*.js|frontend/src/*.css)
+                local name=$(basename "$file")
+                additions+=("前端资源 ($name)")
+                ;;
+            start.sh|start.bat)
+                additions+=("启动脚本")
+                ;;
+            requirements.txt|package.json)
+                additions+=("依赖配置")
+                ;;
+            .env*)
+                additions+=("环境配置")
+                ;;
+            *.md)
+                additions+=("文档")
+                ;;
+        esac
+    done <<< "$changed_files"
+
+    # 去重
+    local unique=($(printf '%s\n' "${additions[@]}" | sort -u))
+
+    # 生成描述
+    if [[ ${#unique[@]} -eq 0 ]]; then
+        echo "代码优化"
+    elif [[ ${#unique[@]} -le 3 ]]; then
+        echo "${unique[*]}"
+    else
+        echo "${unique[*]:0:3} 等 ${#unique[@]} 个文件"
+    fi
+}
+
+# 获取 commit 类型
+get_type() {
+    local type="变更"
+    if echo "$commit_msg" | grep -qE "^feat"; then
+        type="新增功能"
+    elif echo "$commit_msg" | grep -qE "^fix"; then
+        type="问题修复"
+    elif echo "$commit_msg" | grep -qE "^refactor"; then
+        type="重构优化"
+    elif echo "$commit_msg" | grep -qE "^docs"; then
+        type="文档更新"
+    elif echo "$commit_msg" | grep -qE "^chore"; then
+        type="工程维护"
+    elif echo "$commit_msg" | grep -qE "^style"; then
+        type="样式调整"
+    elif echo "$commit_msg" | grep -qE "^perf"; then
+        type="性能优化"
+    fi
+    echo "$type"
+}
+
+# 生成变更记录
+timestamp=$(date +%Y-%m-%d)
+type=$(get_type)
+changes=$(generate_changes)
+
+# 获取 commit message 第一行作为标题
+title=$(echo "$commit_msg" | head -1 | sed 's/^#//' | xargs)
+[[ -z "$title" ]] && title="$changes"
+
+# 生成 changelog 条目
+entry="## $timestamp | $type
+
+**修改文件**：
+$(echo "$changed_files" | head -20 | sed 's/^/- `/;s/$/`/')
+
+**变更说明**：
+$title
+
+---
+
+"
+
+# 插入到 CHANGELOG.md（跳过前 7 行：标题 + 空行 + 分隔线）
+tmp=$(mktemp)
+{
+    head -7 "$CHANGELOG"
+    echo "$entry"
+    tail -n +8 "$CHANGELOG"
+} > "$tmp" && mv "$tmp" "$CHANGELOG"
+
+echo "✅ 自动更新 CHANGELOG.md"

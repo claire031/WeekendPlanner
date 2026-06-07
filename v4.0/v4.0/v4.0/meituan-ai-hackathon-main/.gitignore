@@ -1,0 +1,51 @@
+# 环境变量文件（含 API Key，切勿提交）
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Frontend dependencies / build outputs
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.vite/
+frontend/.vite/
+
+# Logs and local runtime output
+*.log
+agent/query_log.jsonl
+agent/query_log.md
+api_test*.txt
+plan_test.txt
+plan_resp.json
+headers.txt
+data_preview.txt
+NUL
+frontend/NUL
+
+# IDE
+.vscode/
+.idea/
+.claude/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Packaged archives
+*.zip
+*.tar
+*.tar.gz
+meituan-ai-hackathon-github-src/
